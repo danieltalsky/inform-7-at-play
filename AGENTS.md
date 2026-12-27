@@ -7,9 +7,9 @@
 
 ## Change workflow
 
-The initial deployment setup may be committed directly to `maestra`. Once
-deployment is in place, use feature branches and pull requests targeting
-`maestra` for subsequent changes; do not push directly unless explicitly asked.
+Use feature branches and pull requests targeting `maestra`. Do not push
+directly unless explicitly asked. Both verification jobs must pass before
+deployment. See `.github/workflows/verify-and-publish.yml`.
 
 ## Repository organization
 
@@ -52,12 +52,20 @@ example, and regenerate affected transcripts rather than inventing output.
 Distinguish verified behavior from an untested suggestion. Keep reference updates
 compressed, source-linked, and specific to reusable language knowledge.
 
-## Python execution
+## Local tools and verification
 
-- Run Python only through `uv` in the current project's `.venv`.
-- Use `uv run --project . python ...` from the project root.
-- Never invoke `python`, `python3`, `py`, or a `.venv` interpreter directly.
-- If the project has no `pyproject.toml` or `.venv`, set up the environment with
-  `uv` before running Python.
+- Use uv exclusively for Python. Run `uv sync --locked` to set up the root
+  `.venv`. Run Python only through `uv run --project . python ...` from
+  this root. Put dependency groups before `python`. Use `--group build`
+  for the console interpreter and `--group publishing` for the website.
 - If uv's default cache is inaccessible, set
   `$env:UV_CACHE_DIR = "$PWD/.uv-cache"` in PowerShell.
+- For website changes follow [the publishing guide](publishing/README.md).
+  Run `uv run --project . --group publishing python -m unittest publishing.test_builder`
+  and `uv run --project . --group publishing python -m publishing.build`.
+  Inspect the affected pages in `dist/`.
+- For runner changes use
+  `uv run --project . python -m unittest discover -s prototype -p test_runner.py`.
+  Follow the prototype guide for compilation and transcript checks.
+- Use mise for other general-purpose language runtimes. Keep the dedicated
+  Inform toolchain and its checksums pinned as described above.
